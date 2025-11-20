@@ -108,7 +108,11 @@ export class X2Many2DMatrixRenderer extends Component {
 
     _aggregateRow(row) {
         const y = this.rows.findIndex((r) => r.value === row);
-        const total = this.matrix[y].map((r) => r.value).reduce((aggr, x) => aggr + x);
+        const total = this.matrix[y]
+            .map((r) =>
+                r.records[0] ? r.records[0].data[this.matrixFields.value] : r.value
+            )
+            .reduce((aggr, x) => aggr + x);
         return total;
     }
 
@@ -116,14 +120,24 @@ export class X2Many2DMatrixRenderer extends Component {
         const x = this.columns.findIndex((c) => c.value === column);
         const total = this.matrix
             .map((r) => r[x])
-            .map((r) => r.value)
+            .map((r) =>
+                r.records[0] ? r.records[0].data[this.matrixFields.value] : r.value
+            )
             .reduce((aggr, y) => aggr + y);
         return total;
     }
 
     _aggregateAll() {
         const total = this.matrix
-            .map((r) => r.map((x) => x.value).reduce((aggr, x) => aggr + x))
+            .map((r) =>
+                r
+                    .map((x) =>
+                        x.records[0]
+                            ? x.records[0].data[this.matrixFields.value]
+                            : x.value
+                    )
+                    .reduce((aggr, x) => aggr + x)
+            )
             .reduce((aggr, y) => aggr + y);
         return total;
     }
